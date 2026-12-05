@@ -1,0 +1,8 @@
+**
+!package.json
+!pnpm-lock.yaml
+!License.md
+!lib/
+!lib/**
+!deploy/
+!deploy/railway.js
