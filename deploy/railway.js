@@ -7,20 +7,24 @@ import * as plugins from '../lib/plugins.js';
 import createData from '../lib/routes/data.js';
 
 const configuredResorts = new Set(
-  process.env.LIFTIE_RESORTS?.split(',').map(id => {
-    // Accept whitespace between explicitly enabled resort IDs.
-    return id.trim();
-  }).filter(Boolean) ?? []
+  process.env.LIFTIE_RESORTS?.split(',')
+    .map(id => {
+      // Accept whitespace between explicitly enabled resort IDs.
+      return id.trim();
+    })
+    .filter(Boolean) ?? []
 );
 
 // Reuse Liftie's resort descriptors while allowing a small initial deployment.
 function selectResorts(resorts) {
   if (configuredResorts.size === 0) return resorts;
-  return Object.fromEntries([...configuredResorts].map(id => {
-    // Reject misspelled selections at startup so readiness reflects the configuration.
-    if (!Object.hasOwn(resorts, id)) throw new Error('Unknown Liftie resort: ' + id);
-    return [id, resorts[id]];
-  }));
+  return Object.fromEntries(
+    [...configuredResorts].map(id => {
+      // Reject misspelled selections at startup so readiness reflects the configuration.
+      if (!Object.hasOwn(resorts, id)) throw new Error(`Unknown Liftie resort: ${id}`);
+      return [id, resorts[id]];
+    })
+  );
 }
 
 const resorts = selectResorts(await loadResorts());
